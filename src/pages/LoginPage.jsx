@@ -86,7 +86,7 @@ const LoginPage = () => {
       tenant: {
         id: 'demo-tenant-123',
         email: 'tenant@demo.com',
-        role: 'tenant',
+        role: 'Tenant',
         verified: true,
         profile_complete: true,
         documents_uploaded: true,
@@ -98,7 +98,7 @@ const LoginPage = () => {
       owner: {
         id: 'demo-owner-123',
         email: 'owner@demo.com',
-        role: 'owner',
+        role: 'Owner',
         verified: true,
         profile_complete: true,
         documents_uploaded: true,

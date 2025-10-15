@@ -1,345 +1,259 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
 
 const ContractCreationStep3 = () => {
-  const navigate = useNavigate()
-  const [contractData, setContractData] = useState({})
-  const [loading, setLoading] = useState(false)
-  const [termsAccepted, setTermsAccepted] = useState(false)
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [contractData, setContractData] = useState(null);
+  const [pdfGenerating, setPdfGenerating] = useState(true);
 
   useEffect(() => {
-    // Load contract data from localStorage
-    const data = JSON.parse(localStorage.getItem('contractCreation_data') || '{}')
-    setContractData(data)
-  }, [])
+    const draft = sessionStorage.getItem('contractDraft');
+    if (!draft) {
+      navigate('/contract/new/type-parties');
+      return;
+    }
 
-  const handleSendContract = async () => {
-    setLoading(true)
-    
-    // Simulate contract generation and sending
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // In real app, this would send to backend
-    console.log('Contract sent:', contractData)
-    
-    setLoading(false)
-    
-    // Navigate to success page or contract management
-    navigate('/dashboard/contracts')
+    const data = JSON.parse(draft);
+    setContractData(data);
+
+    // Simulate PDF generation
+    setTimeout(() => {
+      setPdfGenerating(false);
+    }, 2000);
+  }, [navigate]);
+
+  const handleSendForReview = async () => {
+    setLoading(true);
+    setTimeout(() => {
+      alert('Contract sent for tenant review! They will receive a notification to review and sign.');
+      sessionStorage.removeItem('contractDraft');
+      navigate('/dashboard/contracts');
+    }, 1500);
+  };
+
+  const handleSendForSignature = async () => {
+    setLoading(true);
+    setTimeout(() => {
+      alert('Contract sent for signature! Both parties will receive e-signature requests.');
+      sessionStorage.removeItem('contractDraft');
+      navigate('/dashboard/contracts');
+    }, 1500);
+  };
+
+  if (!contractData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">⏳</div>
+          <p className="text-gray-600">Loading contract...</p>
+        </div>
+      </div>
+    );
   }
 
-  const handleBack = () => {
-    navigate('/contract/new/terms')
-  }
+  const selectedTenant = contractData.selectedTenant || 'Selected Tenant';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">Review Draft & Send</span>
-            <span className="text-sm font-medium text-gray-700">Step 3 of 3</span>
+          <div className="flex justify-between items-center mb-2">
+            <p className="font-semibold text-blue-800">Step 3 of 4: Review & Send</p>
+            <p className="text-sm text-gray-500">75% Complete</p>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-primary-600 h-2 rounded-full transition-all duration-300" style={{ width: '100%' }}></div>
+          <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: '75%' }}></div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Contract Preview */}
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          {/* Main Content - PDF Preview */}
+          <div className="lg:col-span-3">
             <Card className="p-8">
-              <div className="flex items-center justify-between mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Contract Draft Review
-                </h1>
-                <Button variant="secondary" size="sm">
-                  Download PDF
+              <h1 className="text-3xl font-bold mb-6">Review Your Contract</h1>
+
+              {pdfGenerating ? (
+                <div className="bg-gray-100 rounded-lg p-12 text-center min-h-[600px] flex flex-col items-center justify-center">
+                  <div className="text-6xl mb-4 animate-pulse">📄</div>
+                  <p className="text-xl font-semibold text-gray-700 mb-2">Generating Contract...</p>
+                  <p className="text-gray-500">Our AI is preparing your professional contract document</p>
+                  <div className="mt-6 w-64 bg-gray-200 rounded-full h-2">
+                    <div className="bg-blue-600 h-2 rounded-full animate-pulse" style={{ width: '70%' }}></div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-white border-2 border-gray-300 rounded-lg p-8 min-h-[600px]">
+                  {/* Contract Document Preview */}
+                  <div className="space-y-6">
+                    <div className="text-center pb-6 border-b-2">
+                      <h2 className="text-2xl font-bold text-gray-900">RENTAL AGREEMENT</h2>
+                      <p className="text-sm text-gray-600 mt-2">Contract Type: {contractData.contractType}</p>
+                    </div>
+
+                    {/* Parties */}
+                    <div>
+                      <h3 className="font-bold text-lg mb-3">Parties</h3>
+                      <div className="bg-gray-50 p-4 rounded">
+                        <p className="mb-2">
+                          <span className="font-semibold">Landlord (Owner):</span> Demo Owner
+                        </p>
+                        <p>
+                          <span className="font-semibold">Tenant:</span> {selectedTenant}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Property */}
+                    <div>
+                      <h3 className="font-bold text-lg mb-3">Property</h3>
+                      <div className="bg-gray-50 p-4 rounded">
+                        <p className="font-semibold">{contractData.property.title}</p>
+                        <p className="text-sm text-gray-600">{contractData.property.address}</p>
+                      </div>
+                    </div>
+
+                    {/* Terms */}
+                    {contractData.terms && (
+                      <>
+                        <div>
+                          <h3 className="font-bold text-lg mb-3">Financial Terms</h3>
+                          <div className="bg-gray-50 p-4 rounded space-y-2">
+                            <p><span className="font-semibold">Monthly Rent:</span> €{contractData.terms.rentalAmount}</p>
+                            <p><span className="font-semibold">Security Deposit:</span> €{contractData.terms.depositAmount}</p>
+                            <p><span className="font-semibold">Payment Due:</span> Day {contractData.terms.paymentDay} of each month</p>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-lg mb-3">Duration</h3>
+                          <div className="bg-gray-50 p-4 rounded">
+                            <p><span className="font-semibold">Start Date:</span> {contractData.terms.startDate}</p>
+                            <p><span className="font-semibold">End Date:</span> {contractData.terms.endDate}</p>
+                          </div>
+                        </div>
+
+                        <div>
+                          <h3 className="font-bold text-lg mb-3">Standard Clauses</h3>
+                          <div className="bg-gray-50 p-4 rounded">
+                            <ul className="space-y-1">
+                              {Object.entries(contractData.terms.standardClauses).map(([key, value]) => (
+                                <li key={key} className="flex items-center gap-2 text-sm">
+                                  <span className={value ? 'text-green-600' : 'text-red-600'}>
+                                    {value ? '✓' : '✗'}
+                                  </span>
+                                  <span>{key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+
+                        {contractData.terms.customClauses && (
+                          <div>
+                            <h3 className="font-bold text-lg mb-3">Additional Terms</h3>
+                            <div className="bg-gray-50 p-4 rounded">
+                              <p className="text-sm text-gray-700 whitespace-pre-line">
+                                {contractData.terms.customClauses}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {/* Signature Section */}
+                    <div className="pt-6 border-t-2">
+                      <div className="grid grid-cols-2 gap-8">
+                        <div>
+                          <p className="font-semibold mb-4">Landlord Signature</p>
+                          <div className="border-2 border-dashed border-gray-300 h-24 rounded flex items-center justify-center">
+                            <p className="text-gray-400">Digital signature required</p>
+                          </div>
+                        </div>
+                        <div>
+                          <p className="font-semibold mb-4">Tenant Signature</p>
+                          <div className="border-2 border-dashed border-gray-300 h-24 rounded flex items-center justify-center">
+                            <p className="text-gray-400">Digital signature required</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+
+          {/* Sidebar - Actions */}
+          <div className="space-y-4">
+            <Card className="p-6">
+              <h3 className="font-bold text-xl mb-4">Next Steps</h3>
+              
+              <div className="space-y-3">
+                <Button
+                  onClick={() => navigate('/contract/new/terms')}
+                  className="w-full bg-white border-2 border-gray-300 hover:border-blue-500 text-gray-800 font-semibold py-3 rounded-lg"
+                >
+                  ✏️ Edit Terms
+                </Button>
+                
+                <Button
+                  onClick={handleSendForReview}
+                  disabled={loading || pdfGenerating}
+                  className="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-3 rounded-lg disabled:bg-gray-400"
+                >
+                  📧 Send for Review
+                </Button>
+                
+                <Button
+                  onClick={handleSendForSignature}
+                  disabled={loading || pdfGenerating}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg disabled:bg-gray-400"
+                >
+                  ✍️ Send for Signature
                 </Button>
               </div>
 
-              {/* Contract Header */}
-              <div className="text-center mb-8 pb-6 border-b border-gray-200">
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">
-                  {contractData.contractType === 'rental' ? 'RENTAL AGREEMENT' : 'SALES AGREEMENT'}
-                </h2>
-                <p className="text-gray-600">Generated by LLHAR AI Contract System</p>
+              <div className="mt-6 p-3 bg-blue-50 rounded-lg">
+                <p className="text-xs text-blue-800">
+                  <span className="font-semibold">Send for Review:</span> Share draft with tenant for collaborative editing
+                </p>
+                <p className="text-xs text-blue-800 mt-2">
+                  <span className="font-semibold">Send for Signature:</span> Lock contract and request e-signatures
+                </p>
               </div>
+            </Card>
 
-              {/* Contract Details */}
-              <div className="space-y-6">
-                {/* Parties Section */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Parties</h3>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Property Owner</h4>
-                      <p className="text-gray-700">{contractData.parties?.owner || 'Not specified'}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Tenant/Buyer</h4>
-                      <p className="text-gray-700">{contractData.parties?.tenant || 'Not specified'}</p>
-                    </div>
-                  </div>
-                  {contractData.parties?.agent && (
-                    <div className="mt-4 bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Real Estate Agent</h4>
-                      <p className="text-gray-700">{contractData.parties.agent}</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Property Section */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Property Details</h3>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <p className="text-gray-700">Property ID: {contractData.propertyId || 'Not specified'}</p>
-                    <p className="text-gray-700">Address: [Property Address will be populated]</p>
-                  </div>
-                </div>
-
-                {/* Financial Terms */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Financial Terms</h3>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">
-                        {contractData.contractType === 'rental' ? 'Monthly Rent' : 'Purchase Price'}
-                      </h4>
-                      <p className="text-2xl font-bold text-primary-600">
-                        €{contractData.monthlyRent || 'Not specified'}
-                      </p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">
-                        {contractData.contractType === 'rental' ? 'Security Deposit' : 'Down Payment'}
-                      </h4>
-                      <p className="text-2xl font-bold text-primary-600">
-                        €{contractData.deposit || 'Not specified'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contract Duration */}
-                {contractData.contractType === 'rental' && (
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Contract Duration</h3>
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div className="bg-gray-50 p-4 rounded-lg">
-                        <h4 className="font-medium text-gray-900 mb-2">Start Date</h4>
-                        <p className="text-gray-700">
-                          {contractData.startDate ? new Date(contractData.startDate).toLocaleDateString() : 'Not specified'}
-                        </p>
-                      </div>
-                      <div className="bg-gray-50 p-4 rounded-lg">
-                        <h4 className="font-medium text-gray-900 mb-2">End Date</h4>
-                        <p className="text-gray-700">
-                          {contractData.endDate ? new Date(contractData.endDate).toLocaleDateString() : 'Not specified'}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Terms & Conditions */}
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Terms & Conditions</h3>
-                  <div className="space-y-4">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Utilities</h4>
-                      <p className="text-gray-700 capitalize">{contractData.terms?.utilities || 'Not specified'}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Pet Policy</h4>
-                      <p className="text-gray-700 capitalize">{contractData.terms?.petPolicy || 'Not specified'}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Smoking Policy</h4>
-                      <p className="text-gray-700 capitalize">{contractData.terms?.smokingPolicy || 'Not specified'}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Maintenance Responsibility</h4>
-                      <p className="text-gray-700 capitalize">{contractData.terms?.maintenance || 'Not specified'}</p>
-                    </div>
-                    {contractData.terms?.lateFees?.enabled && (
-                      <div className="bg-gray-50 p-4 rounded-lg">
-                        <h4 className="font-medium text-gray-900 mb-2">Late Payment Fees</h4>
-                        <p className="text-gray-700">
-                          €{contractData.terms.lateFees.amount} after {contractData.terms.lateFees.gracePeriod} days grace period
-                        </p>
-                      </div>
-                    )}
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <h4 className="font-medium text-gray-900 mb-2">Termination Notice</h4>
-                      <p className="text-gray-700">
-                        {contractData.terms?.terminationNotice || 'Not specified'} days notice required
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Special Terms */}
-                {contractData.terms?.specialTerms && (
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Special Terms</h3>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-gray-700">{contractData.terms.specialTerms}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Legal Notice */}
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-8">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-gray-900 mb-2">Legal Notice</h3>
-                      <p className="text-sm text-gray-700">
-                        This contract has been generated using AI and reviewed by our legal team. 
-                        All parties will receive a copy for review and electronic signature.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <Card className="p-6 bg-gradient-to-br from-green-50 to-green-100">
+              <h3 className="font-bold text-lg mb-3 text-green-900">Contract Features</h3>
+              <ul className="space-y-2 text-sm text-green-800">
+                <li className="flex items-start gap-2">
+                  <span>✓</span>
+                  <span>Legally binding e-signature</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span>✓</span>
+                  <span>Blockchain-verified timestamp</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span>✓</span>
+                  <span>Automated payment schedules</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span>✓</span>
+                  <span>Built-in compliance checks</span>
+                </li>
+              </ul>
             </Card>
           </div>
-
-          {/* Action Panel */}
-          <div className="space-y-6">
-            {/* AI Review Status */}
-            <Card className="p-6 bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">AI Legal Review</h3>
-              <div className="flex items-center space-x-3 mb-4">
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                  <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900">Review Complete</p>
-                  <p className="text-sm text-gray-600">Contract approved by AI legal system</p>
-                </div>
-              </div>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Legal Compliance</span>
-                  <span className="font-semibold text-green-600">✓ Verified</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Terms Validation</span>
-                  <span className="font-semibold text-green-600">✓ Valid</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Risk Assessment</span>
-                  <span className="font-semibold text-green-600">Low Risk</span>
-                </div>
-              </div>
-            </Card>
-
-            {/* Contract Actions */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Contract Actions</h3>
-              
-              <div className="space-y-4">
-                <div className="flex items-start">
-                  <input 
-                    id="terms" 
-                    type="checkbox" 
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    className="h-5 w-5 mt-1 text-primary-600 rounded focus:ring-primary-500"
-                  />
-                  <label htmlFor="terms" className="ml-2 text-sm text-gray-700">
-                    I agree to the <a href="/terms-contract" className="text-primary-600 hover:underline">Contract Terms & Conditions</a>
-                  </label>
-                </div>
-
-                <div className="space-y-3">
-                  <Button 
-                    onClick={handleSendContract}
-                    disabled={!termsAccepted || loading}
-                    className="w-full"
-                  >
-                    {loading ? (
-                      <div className="flex items-center justify-center space-x-2">
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                        <span>Sending Contract...</span>
-                      </div>
-                    ) : (
-                      'Send Contract for Signature'
-                    )}
-                  </Button>
-
-                  <Button variant="secondary" className="w-full">
-                    Save as Draft
-                  </Button>
-
-                  <Button variant="secondary" className="w-full">
-                    Request Legal Review
-                  </Button>
-                </div>
-              </div>
-            </Card>
-
-            {/* Next Steps */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Next Steps</h3>
-              <div className="space-y-3 text-sm">
-                <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-semibold text-primary-600">1</span>
-                  </div>
-                  <p className="text-gray-700">Contract sent to all parties for review</p>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-semibold text-gray-600">2</span>
-                  </div>
-                  <p className="text-gray-700">Parties review and sign electronically</p>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-semibold text-gray-600">3</span>
-                  </div>
-                  <p className="text-gray-700">Contract becomes legally binding</p>
-                </div>
-                <div className="flex items-start space-x-3">
-                  <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="text-xs font-semibold text-gray-600">4</span>
-                  </div>
-                  <p className="text-gray-700">Payment schedule activated</p>
-                </div>
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        {/* Bottom Actions */}
-        <div className="flex gap-4 mt-8">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleBack}
-            className="flex-1"
-          >
-            Back: Define Terms
-          </Button>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ContractCreationStep3
+export default ContractCreationStep3;

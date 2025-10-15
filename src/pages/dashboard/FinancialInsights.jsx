@@ -1,376 +1,373 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
 
 const FinancialInsights = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const [timeRange, setTimeRange] = useState('ytd');
 
   const financialData = {
-    mainBalance: 12450,
-    kpis: {
-      totalIncome: 18600,
-      totalSpending: 14200,
-      netSavings: 4400,
-      savingsRate: 24
+    summary: {
+      totalIncome: 28450,
+      totalExpenses: 8920,
+      netProfit: 19530,
+      profitMargin: 68.6,
+      avgROI: 8.2,
+      projectedAnnual: 51000
     },
-    pockets: [
-      {
-        id: 1,
-        name: 'Emergency Fund',
-        icon: '🏥',
-        currentBalance: 3200,
-        goalAmount: 5000,
-        monthlyContribution: 200
-      },
-      {
-        id: 2,
-        name: 'Property Downpayment',
-        icon: '🏠',
-        currentBalance: 8500,
-        goalAmount: 20000,
-        monthlyContribution: 500
-      },
-      {
-        id: 3,
-        name: 'Vacation Fund',
-        icon: '✈️',
-        currentBalance: 1200,
-        goalAmount: 3000,
-        monthlyContribution: 150
-      }
+    incomeBreakdown: [
+      { category: 'Rental Income', amount: 26400, percentage: 92.8 },
+      { category: 'Late Fees', amount: 450, percentage: 1.6 },
+      { category: 'Parking Fees', amount: 900, percentage: 3.2 },
+      { category: 'Utility Reimbursements', amount: 700, percentage: 2.4 }
     ],
-    aiSuggestions: [
+    expenseBreakdown: [
+      { category: 'Maintenance & Repairs', amount: 3200, percentage: 35.9 },
+      { category: 'Property Management', amount: 2100, percentage: 23.5 },
+      { category: 'Insurance', amount: 1800, percentage: 20.2 },
+      { category: 'Property Tax (IBI)', amount: 1200, percentage: 13.5 },
+      { category: 'Utilities', amount: 420, percentage: 4.7 },
+      { category: 'Legal & Administrative', amount: 200, percentage: 2.2 }
+    ],
+    monthlyTrend: [
+      { month: 'Jan', income: 4200, expenses: 1500, profit: 2700 },
+      { month: 'Feb', income: 4200, expenses: 890, profit: 3310 },
+      { month: 'Mar', income: 4800, expenses: 1100, profit: 3700 },
+      { month: 'Apr', income: 4800, expenses: 950, profit: 3850 },
+      { month: 'May', income: 4200, expenses: 1200, profit: 3000 },
+      { month: 'Jun', income: 5100, expenses: 780, profit: 4320 },
+      { month: 'Jul', income: 5100, expenses: 650, profit: 4450 },
+      { month: 'Aug', income: 5100, expenses: 1250, profit: 3850 },
+      { month: 'Sep', income: 4950, expenses: 800, profit: 4150 }
+    ],
+    aiInsights: [
       {
         id: 1,
         type: 'savings',
-        message: 'Based on your spending patterns, you could save €150/month by switching to a more energy-efficient heating system.',
-        actionText: 'Learn More',
-        priority: 'high'
+        title: 'Reduce Management Costs',
+        description: 'You\'re paying 23.5% of expenses on property management. Switching to LLHAR\'s automated management could save you €800/year.',
+        savings: 800,
+        action: 'Learn More'
       },
       {
         id: 2,
-        type: 'investment',
-        message: 'Your rental property in Valencia has appreciated 8% this year. Consider refinancing for better returns.',
-        actionText: 'View Analysis',
-        priority: 'medium'
+        type: 'opportunity',
+        title: 'Optimize Maintenance Schedule',
+        description: 'Your maintenance costs spiked in August. Implementing preventive maintenance could reduce costs by 30%.',
+        savings: 960,
+        action: 'View Plan'
+      },
+      {
+        id: 3,
+        type: 'tax',
+        title: 'Tax Deduction Opportunity',
+        description: 'You may be eligible for €1,200 in additional tax deductions based on your maintenance expenses.',
+        savings: 1200,
+        action: 'Consult Expert'
       }
     ],
-    autopilotSettings: {
-      autoPayRent: true,
-      smartSavingsTransfer: true,
-      expenseAlerts: true
-    },
-    recentTransactions: [
-      { id: 1, type: 'income', description: 'Salary deposit', amount: 3200, date: '2025-01-05', category: 'Income' },
-      { id: 2, type: 'expense', description: 'Rent payment - Modern Apartment', amount: -1200, date: '2025-01-15', category: 'Housing' },
-      { id: 3, type: 'expense', description: 'Utilities', amount: -85, date: '2025-01-10', category: 'Utilities' },
-      { id: 4, type: 'transfer', description: 'Smart savings transfer', amount: -480, date: '2025-01-06', category: 'Savings' },
-      { id: 5, type: 'income', description: 'Rental income - Valencia property', amount: 800, date: '2025-01-01', category: 'Rental Income' }
+    upcomingPayments: [
+      { id: 1, description: 'Property Tax (IBI) - Eixample Apt', amount: 450, date: '2024-11-15', type: 'expense' },
+      { id: 2, description: 'Insurance Renewal - All Properties', amount: 600, date: '2024-11-20', type: 'expense' },
+      { id: 3, description: 'Expected Rent - 3 Properties', amount: 4150, date: '2024-11-01', type: 'income' }
+    ],
+    propertyROI: [
+      { property: 'Modern Apartment in Eixample', invested: 180000, monthlyIncome: 1200, monthlyExpenses: 320, roi: 5.9 },
+      { property: 'Bright Studio in Gràcia', invested: 120000, monthlyIncome: 850, monthlyExpenses: 220, roi: 6.3 },
+      { property: 'Luxury Penthouse in Diagonal', invested: 450000, monthlyIncome: 0, monthlyExpenses: 180, roi: -0.5 },
+      { property: 'Cozy Flat in Gothic Quarter', invested: 150000, monthlyIncome: 950, monthlyExpenses: 180, roi: 6.2 },
+      { property: 'Seaside Apartment in Barceloneta', invested: 200000, monthlyIncome: 0, monthlyExpenses: 150, roi: -0.9 }
     ]
-  }
+  };
 
-  const [autopilotSettings, setAutopilotSettings] = useState(financialData.autopilotSettings)
-
-  const toggleAutopilot = (key) => {
-    setAutopilotSettings(prev => ({
-      ...prev,
-      [key]: !prev[key]
-    }))
-  }
+  const MetricCard = ({ title, value, subtitle, trend, icon, color = 'blue' }) => (
+    <Card className="p-6">
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-sm text-gray-600 font-semibold">{title}</p>
+        <span className={`text-2xl`}>{icon}</span>
+      </div>
+      <p className="text-3xl font-bold mb-1">{value}</p>
+      {subtitle && <p className="text-sm text-gray-500">{subtitle}</p>}
+      {trend && (
+        <div className={`flex items-center text-sm font-semibold mt-2 ${trend > 0 ? 'text-green-600' : 'text-red-600'}`}>
+          <span>{trend > 0 ? '↑' : '↓'}</span>
+          <span className="ml-1">{Math.abs(trend)}% vs last period</span>
+        </div>
+      )}
+    </Card>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-            Financial Hub & Insights
-          </h1>
-          <p className="text-gray-600">
-            Your complete financial overview powered by AI
-          </p>
-        </div>
-
-        {/* Main Balance */}
-        <Card className="p-8 mb-8 text-center bg-gradient-to-br from-primary-600 to-primary-800 text-white">
-          <p className="text-primary-100 mb-2">Main Balance</p>
-          <p className="text-5xl font-bold mb-6">€{financialData.mainBalance.toLocaleString()}</p>
-          <div className="flex justify-center gap-4">
-            <Button variant="secondary">
-              Add Money
-            </Button>
-            <Button variant="secondary">
-              Transfer
-            </Button>
-            <Button variant="secondary">
-              Withdraw
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Financial Insights</h1>
+            <p className="text-gray-600 mt-1">Comprehensive overview of your property portfolio finances</p>
+          </div>
+          <div className="flex gap-3">
+            <select 
+              value={timeRange}
+              onChange={(e) => setTimeRange(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="mtd">This Month</option>
+              <option value="qtd">This Quarter</option>
+              <option value="ytd">Year to Date</option>
+              <option value="all">All Time</option>
+            </select>
+            <Button 
+              onClick={() => window.print()}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2"
+            >
+              📊 Export Report
             </Button>
           </div>
-        </Card>
-
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <Card className="p-6 text-center">
-            <div className="text-2xl font-bold text-green-600 mb-1">
-              €{financialData.kpis.totalIncome.toLocaleString()}
-            </div>
-            <div className="text-sm text-gray-600">Total Income</div>
-            <div className="text-xs text-gray-500">Last 6 months</div>
-          </Card>
-          <Card className="p-6 text-center">
-            <div className="text-2xl font-bold text-red-600 mb-1">
-              €{financialData.kpis.totalSpending.toLocaleString()}
-            </div>
-            <div className="text-sm text-gray-600">Total Spending</div>
-            <div className="text-xs text-gray-500">Last 6 months</div>
-          </Card>
-          <Card className="p-6 text-center">
-            <div className="text-2xl font-bold text-blue-600 mb-1">
-              €{financialData.kpis.netSavings.toLocaleString()}
-            </div>
-            <div className="text-sm text-gray-600">Net Savings</div>
-            <div className="text-xs text-gray-500">Last 6 months</div>
-          </Card>
-          <Card className="p-6 text-center">
-            <div className="text-2xl font-bold text-purple-600 mb-1">
-              {financialData.kpis.savingsRate}%
-            </div>
-            <div className="text-sm text-gray-600">Savings Rate</div>
-            <div className="text-xs text-gray-500">Monthly average</div>
-          </Card>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Chart */}
-            <Card className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">Income vs. Expenses Over Time</h2>
-              <div className="h-80 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
-                <div className="text-center">
-                  <svg className="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                  <p className="text-gray-600 font-medium">Interactive Financial Chart</p>
-                  <p className="text-sm text-gray-500">Showing income and expenses trends</p>
-                </div>
-              </div>
-            </Card>
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <MetricCard
+            title="Total Income"
+            value={`€${financialData.summary.totalIncome.toLocaleString()}`}
+            trend={12.5}
+            icon="💰"
+          />
+          <MetricCard
+            title="Total Expenses"
+            value={`€${financialData.summary.totalExpenses.toLocaleString()}`}
+            trend={-5.2}
+            icon="💸"
+          />
+          <MetricCard
+            title="Net Profit"
+            value={`€${financialData.summary.netProfit.toLocaleString()}`}
+            subtitle={`${financialData.summary.profitMargin}% margin`}
+            trend={18.3}
+            icon="📈"
+          />
+          <MetricCard
+            title="Avg ROI"
+            value={`${financialData.summary.avgROI}%`}
+            subtitle="Annual return"
+            icon="🎯"
+          />
+        </div>
 
-            {/* Savings Pockets */}
-            <Card className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-gray-900">Savings Pockets</h2>
-                <Button size="sm">Create New Pocket</Button>
-              </div>
-              <div className="space-y-4">
-                {financialData.pockets.map((pocket) => {
-                  const progressPercentage = (pocket.currentBalance / pocket.goalAmount) * 100
+        {/* AI-Powered Savings Opportunities */}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold mb-4 flex items-center">
+            <span className="mr-2">💡</span>
+            AI-Powered Savings Opportunities
+          </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {financialData.aiInsights.map(insight => (
+              <Card key={insight.id} className="p-6 border-l-4 border-green-500 bg-green-50">
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="font-bold text-lg text-gray-900">{insight.title}</h3>
+                    <span className="text-2xl font-bold text-green-600">
+                      €{insight.savings}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-700">{insight.description}</p>
+                </div>
+                <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2">
+                  {insight.action} →
+                </Button>
+              </Card>
+            ))}
+          </div>
+          <div className="mt-4 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+            <p className="text-center font-bold text-lg text-green-800">
+              💰 Total Potential Savings: €{financialData.aiInsights.reduce((sum, i) => sum + i.savings, 0).toLocaleString()}/year
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          {/* Income & Expense Trend */}
+          <Card className="p-6 lg:col-span-2">
+            <h3 className="text-xl font-bold mb-6">Monthly Financial Trend</h3>
+            <div className="h-64">
+              <div className="flex items-end justify-between h-full gap-1">
+                {financialData.monthlyTrend.map((data, idx) => {
+                  const maxValue = Math.max(...financialData.monthlyTrend.map(d => d.income));
+                  const incomeHeight = (data.income / maxValue) * 80;
+                  const expenseHeight = (data.expenses / maxValue) * 80;
                   return (
-                    <div key={pocket.id} className="bg-gray-50 p-4 rounded-xl">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center space-x-3">
-                          <div className="text-3xl">{pocket.icon}</div>
-                          <div>
-                            <h3 className="font-semibold text-gray-900">{pocket.name}</h3>
-                            <p className="text-sm text-gray-600">
-                              €{pocket.currentBalance.toLocaleString()} / €{pocket.goalAmount.toLocaleString()}
-                            </p>
+                    <div key={idx} className="flex-1 flex flex-col items-center justify-end gap-1">
+                      <div className="w-full flex gap-1 items-end">
+                        <div 
+                          className="flex-1 bg-gradient-to-t from-blue-600 to-blue-400 rounded-t hover:from-blue-700 hover:to-blue-500 transition-all cursor-pointer relative group"
+                          style={{ height: `${incomeHeight}%` }}
+                        >
+                          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            Income: €{data.income}
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm text-gray-600">Monthly</p>
-                          <p className="font-semibold text-gray-900">€{pocket.monthlyContribution}</p>
+                        <div 
+                          className="flex-1 bg-gradient-to-t from-red-500 to-red-300 rounded-t hover:from-red-600 hover:to-red-400 transition-all cursor-pointer relative group"
+                          style={{ height: `${expenseHeight}%` }}
+                        >
+                          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                            Expenses: €{data.expenses}
+                          </div>
                         </div>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3">
-                        <div 
-                          className="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full transition-all duration-500"
-                          style={{ width: `${progressPercentage}%` }}
-                        ></div>
-                      </div>
-                      <div className="flex justify-between mt-2 text-xs text-gray-600">
-                        <span>{Math.round(progressPercentage)}% complete</span>
-                        <span>€{(pocket.goalAmount - pocket.currentBalance).toLocaleString()} remaining</span>
-                      </div>
+                      <p className="text-xs text-gray-600 font-semibold">{data.month}</p>
                     </div>
-                  )
+                  );
                 })}
               </div>
-            </Card>
-
-            {/* Recent Transactions */}
-            <Card className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-6">Recent Transactions</h2>
-              <div className="space-y-3">
-                {financialData.recentTransactions.map((transaction) => (
-                  <div key={transaction.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{transaction.description}</h4>
-                      <p className="text-sm text-gray-600">{transaction.category} • {new Date(transaction.date).toLocaleDateString()}</p>
-                    </div>
-                    <div className={`text-lg font-bold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {transaction.amount > 0 ? '+' : ''}€{Math.abs(transaction.amount).toLocaleString()}
-                    </div>
-                  </div>
-                ))}
+            </div>
+            <div className="flex justify-center gap-6 mt-4">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-600 rounded"></div>
+                <span className="text-sm font-semibold text-gray-700">Income</span>
               </div>
-            </Card>
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* AI Suggestions */}
-            <Card className="p-6 bg-gradient-to-br from-blue-50 to-purple-50 border-blue-200">
-              <div className="flex items-start space-x-3 mb-4">
-                <div className="text-3xl">💡</div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">AI Financial Suggestions</h3>
-                  {financialData.aiSuggestions.map((suggestion) => (
-                    <div key={suggestion.id} className="mb-4 last:mb-0">
-                      <p className="text-sm text-gray-700 mb-2">{suggestion.message}</p>
-                      <Button size="sm" variant="secondary">
-                        {suggestion.actionText}
-                      </Button>
-                    </div>
-                  ))}
-                </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-red-500 rounded"></div>
+                <span className="text-sm font-semibold text-gray-700">Expenses</span>
               </div>
-            </Card>
+            </div>
+          </Card>
 
-            {/* Financial Autopilot */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Financial Autopilot</h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium text-gray-900">Auto-Pay Rent</h4>
-                    <p className="text-sm text-gray-600">Pay rent automatically on due date</p>
+          {/* Upcoming Payments */}
+          <Card className="p-6">
+            <h3 className="text-xl font-bold mb-4">Upcoming Transactions</h3>
+            <div className="space-y-3">
+              {financialData.upcomingPayments.map(payment => (
+                <div 
+                  key={payment.id} 
+                  className={`p-3 rounded-lg border-l-4 ${
+                    payment.type === 'income' 
+                      ? 'border-green-500 bg-green-50' 
+                      : 'border-red-500 bg-red-50'
+                  }`}
+                >
+                  <div className="flex justify-between items-start mb-1">
+                    <p className="font-semibold text-sm text-gray-800">{payment.description}</p>
+                    <span className={`font-bold ${payment.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                      {payment.type === 'income' ? '+' : '-'}€{payment.amount}
+                    </span>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer" 
-                      checked={autopilotSettings.autoPayRent}
-                      onChange={() => toggleAutopilot('autoPayRent')}
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                  </label>
+                  <p className="text-xs text-gray-500">{payment.date}</p>
                 </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium text-gray-900">Smart Savings</h4>
-                    <p className="text-sm text-gray-600">Auto-transfer to savings after income</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer" 
-                      checked={autopilotSettings.smartSavingsTransfer}
-                      onChange={() => toggleAutopilot('smartSavingsTransfer')}
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                  </label>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-medium text-gray-900">Expense Alerts</h4>
-                    <p className="text-sm text-gray-600">Get notified of unusual spending</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer" 
-                      checked={autopilotSettings.expenseAlerts}
-                      onChange={() => toggleAutopilot('expenseAlerts')}
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
-                  </label>
-                </div>
-              </div>
-              <Button className="w-full mt-4">
-                Configure Autopilot
-              </Button>
-            </Card>
-
-            {/* Spending Categories */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Spending by Category</h3>
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm text-gray-600">Housing</span>
-                    <span className="text-sm font-semibold">€1,200 (42%)</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: '42%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm text-gray-600">Utilities</span>
-                    <span className="text-sm font-semibold">€285 (10%)</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-green-600 h-2 rounded-full" style={{ width: '10%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm text-gray-600">Transportation</span>
-                    <span className="text-sm font-semibold">€180 (6%)</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-yellow-600 h-2 rounded-full" style={{ width: '6%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm text-gray-600">Food & Dining</span>
-                    <span className="text-sm font-semibold">€420 (15%)</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-orange-600 h-2 rounded-full" style={{ width: '15%' }}></div>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between mb-1">
-                    <span className="text-sm text-gray-600">Other</span>
-                    <span className="text-sm font-semibold">€765 (27%)</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-purple-600 h-2 rounded-full" style={{ width: '27%' }}></div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Quick Links */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-              <div className="space-y-3">
-                <Button variant="secondary" className="w-full">
-                  Download Statements
-                </Button>
-                <Button variant="secondary" className="w-full">
-                  Tax Documents
-                </Button>
-                <Button variant="secondary" className="w-full">
-                  Financial Simulator
-                </Button>
-              </div>
-            </Card>
-          </div>
+              ))}
+            </div>
+          </Card>
         </div>
+
+        {/* Income & Expense Breakdown */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <Card className="p-6">
+            <h3 className="text-xl font-bold mb-4">Income Breakdown</h3>
+            <div className="space-y-3">
+              {financialData.incomeBreakdown.map((item, idx) => (
+                <div key={idx}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-gray-700">{item.category}</span>
+                    <span className="font-bold">€{item.amount.toLocaleString()} ({item.percentage}%)</span>
+                  </div>
+                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-blue-600 rounded-full transition-all"
+                      style={{ width: `${item.percentage}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t">
+              <div className="flex justify-between">
+                <span className="font-bold">Total Income</span>
+                <span className="font-bold text-xl text-blue-600">
+                  €{financialData.incomeBreakdown.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h3 className="text-xl font-bold mb-4">Expense Breakdown</h3>
+            <div className="space-y-3">
+              {financialData.expenseBreakdown.map((item, idx) => (
+                <div key={idx}>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-gray-700">{item.category}</span>
+                    <span className="font-bold">€{item.amount.toLocaleString()} ({item.percentage}%)</span>
+                  </div>
+                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full bg-red-500 rounded-full transition-all"
+                      style={{ width: `${item.percentage}%` }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t">
+              <div className="flex justify-between">
+                <span className="font-bold">Total Expenses</span>
+                <span className="font-bold text-xl text-red-600">
+                  €{financialData.expenseBreakdown.reduce((sum, item) => sum + item.amount, 0).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Property ROI Analysis */}
+        <Card className="p-6">
+          <h3 className="text-xl font-bold mb-6">Property ROI Analysis</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Property</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Investment</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Monthly Income</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Monthly Expenses</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Net Monthly</th>
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">Annual ROI</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {financialData.propertyROI.map((property, idx) => {
+                  const netMonthly = property.monthlyIncome - property.monthlyExpenses;
+                  return (
+                    <tr key={idx} className="hover:bg-gray-50">
+                      <td className="px-4 py-4 font-semibold text-gray-900">{property.property}</td>
+                      <td className="px-4 py-4 text-right">€{property.invested.toLocaleString()}</td>
+                      <td className="px-4 py-4 text-right text-green-600 font-semibold">
+                        €{property.monthlyIncome.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-4 text-right text-red-600 font-semibold">
+                        €{property.monthlyExpenses.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-4 text-right font-bold">
+                        <span className={netMonthly >= 0 ? 'text-green-600' : 'text-red-600'}>
+                          €{netMonthly.toLocaleString()}
+                        </span>
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        <span className={`font-bold text-lg ${property.roi >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          {property.roi >= 0 ? '+' : ''}{property.roi}%
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default FinancialInsights
+export default FinancialInsights;

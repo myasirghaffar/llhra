@@ -1,323 +1,336 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
 
 const PropertyListingStep5 = () => {
-  const navigate = useNavigate()
-  const [formData, setFormData] = useState({})
-  const [pricing, setPricing] = useState({
-    monthlyRent: '',
-    deposit: '',
-    utilities: 'not included',
-    petDeposit: '',
-    lateFee: ''
-  })
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [propertyData, setPropertyData] = useState(null);
+  const [llharScore, setLLHARScore] = useState(null);
+  const [priceSuggestion, setPriceSuggestion] = useState(null);
 
   useEffect(() => {
-    // Load data from localStorage
-    const data = JSON.parse(localStorage.getItem('propertyListing_data') || '{}')
-    setFormData(data)
-    
-    // Auto-calculate deposit (typically 2 months rent)
-    if (data.bedrooms) {
-      const estimatedRent = data.bedrooms * 600 + 400 // Rough estimation
-      setPricing(prev => ({
-        ...prev,
-        monthlyRent: estimatedRent.toString(),
-        deposit: (estimatedRent * 2).toString()
-      }))
+    const draft = sessionStorage.getItem('propertyDraft');
+    if (!draft) {
+      navigate('/property/new/details');
+      return;
     }
-  }, [])
 
-  const handlePricingChange = (e) => {
-    const { name, value } = e.target
-    setPricing(prev => ({
-      ...prev,
-      [name]: value
-    }))
-    
-    // Auto-calculate deposit when rent changes
-    if (name === 'monthlyRent' && value) {
-      setPricing(prev => ({
-        ...prev,
-        deposit: (parseFloat(value) * 2).toString()
-      }))
+    const data = JSON.parse(draft);
+    setPropertyData(data);
+
+    // Simulate AI scoring and price analysis
+    setTimeout(() => {
+      setLLHARScore({
+        overall: 88,
+        breakdown: {
+          location: 92,
+          condition: 85,
+          marketDemand: 87,
+          documentation: 90
+        }
+      });
+      
+      setPriceSuggestion({
+        recommended: data.price || 1200,
+        range: {
+          min: (data.price || 1200) * 0.9,
+          max: (data.price || 1200) * 1.1
+        },
+        insights: [
+          'Your price is competitive for the area',
+          'Similar properties rent 5% lower on average',
+          'High demand in this neighborhood'
+        ]
+      });
+    }, 1500);
+  }, [navigate]);
+
+  const handlePublish = async () => {
+    if (!termsAccepted) {
+      alert('Please accept the terms and conditions');
+      return;
     }
-  }
 
-  const handlePublish = () => {
+    setPublishing(true);
+    
     // Simulate publishing
-    const propertyData = {
-      ...formData,
-      pricing,
-      status: 'published',
-      publishedAt: new Date().toISOString()
-    }
-    
-    // Store in localStorage (in real app, this would be sent to backend)
-    localStorage.setItem('propertyListing_data', JSON.stringify(propertyData))
-    
-    // Navigate to property dashboard
-    navigate('/dashboard/owner')
+    setTimeout(() => {
+      // Clear the draft
+      sessionStorage.removeItem('propertyDraft');
+      setPublishing(false);
+      
+      // Show success and redirect
+      alert('Property published successfully! 🎉');
+      navigate('/dashboard/owner');
+    }, 2000);
+  };
+
+  const handleSaveDraft = () => {
+    alert('Draft saved! You can continue editing later.');
+    navigate('/dashboard/owner');
+  };
+
+  if (!propertyData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">⏳</div>
+          <p className="text-gray-600">Loading your property...</p>
+        </div>
+      </div>
+    );
   }
 
-  const handleBack = () => {
-    navigate('/property/new/documents')
-  }
+  const fullAddress = propertyData.location
+    ? `${propertyData.location.street} ${propertyData.location.number}, ${propertyData.location.neighborhood}, ${propertyData.location.city}`
+    : 'Address not provided';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">Review & Publish</span>
-            <span className="text-sm font-medium text-gray-700">Step 5 of 5</span>
+          <div className="flex justify-between items-center mb-2">
+            <p className="font-semibold text-blue-800">Step 5 of 5: Review & Publish</p>
+            <p className="text-sm text-gray-500">100% Complete</p>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-primary-600 h-2 rounded-full transition-all duration-300" style={{ width: '100%' }}></div>
+          <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: '100%' }}></div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Property Summary */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            <Card className="p-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Property Summary</h2>
-              
+            <Card className="p-8">
+              <h1 className="text-3xl font-bold mb-6">Review Your Listing</h1>
+
               {/* Basic Details */}
               <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Basic Details</h3>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
+                <div className="flex justify-between items-start mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">Basic Details</h2>
+                  <Button
+                    onClick={() => navigate('/property/new/details')}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                  >
+                    Edit
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                  <div className="flex justify-between">
                     <span className="text-gray-600">Title:</span>
-                    <p className="font-medium">{formData.title || 'Not specified'}</p>
+                    <span className="font-semibold">{propertyData.title}</span>
                   </div>
-                  <div>
+                  <div className="flex justify-between">
                     <span className="text-gray-600">Type:</span>
-                    <p className="font-medium capitalize">{formData.propertyType || 'Not specified'}</p>
+                    <span className="font-semibold">{propertyData.propertyType}</span>
                   </div>
-                  <div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Listing Type:</span>
+                    <span className="font-semibold">For {propertyData.listingType}</span>
+                  </div>
+                  <div className="flex justify-between">
                     <span className="text-gray-600">Bedrooms:</span>
-                    <p className="font-medium">{formData.bedrooms || 'Not specified'}</p>
+                    <span className="font-semibold">{propertyData.rooms}</span>
                   </div>
-                  <div>
+                  <div className="flex justify-between">
                     <span className="text-gray-600">Bathrooms:</span>
-                    <p className="font-medium">{formData.bathrooms || 'Not specified'}</p>
+                    <span className="font-semibold">{propertyData.bathrooms}</span>
                   </div>
-                  <div>
-                    <span className="text-gray-600">Area:</span>
-                    <p className="font-medium">{formData.area || 'Not specified'} m²</p>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Size:</span>
+                    <span className="font-semibold">{propertyData.size} m²</span>
                   </div>
-                  <div>
-                    <span className="text-gray-600">Furnished:</span>
-                    <p className="font-medium capitalize">{formData.furnished || 'Not specified'}</p>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Price:</span>
+                    <span className="font-semibold text-lg text-blue-600">
+                      €{propertyData.price?.toLocaleString()}/{propertyData.listingType === 'Rent' ? 'month' : 'sale'}
+                    </span>
                   </div>
                 </div>
               </div>
 
               {/* Location */}
               <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Location</h3>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <span className="text-gray-600">Address:</span>
-                    <p className="font-medium">{formData.location?.address || 'Not specified'}</p>
-                  </div>
-                  <div>
-                    <span className="text-gray-600">City:</span>
-                    <p className="font-medium">{formData.location?.city || 'Not specified'}</p>
-                  </div>
-                  <div>
-                    <span className="text-gray-600">Neighborhood:</span>
-                    <p className="font-medium">{formData.location?.neighborhood || 'Not specified'}</p>
-                  </div>
-                  <div>
-                    <span className="text-gray-600">Country:</span>
-                    <p className="font-medium">{formData.location?.country || 'Not specified'}</p>
-                  </div>
+                <div className="flex justify-between items-start mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">Location</h2>
+                  <Button
+                    onClick={() => navigate('/property/new/location')}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                  >
+                    Edit
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="font-semibold">{fullAddress}</p>
+                  {propertyData.location && (
+                    <p className="text-sm text-gray-600 mt-1">
+                      Postal Code: {propertyData.location.postalCode}
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Features */}
               <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Features & Amenities</h3>
-                <div className="grid md:grid-cols-2 gap-2">
-                  {formData.features && Object.entries(formData.features.features || {}).map(([key, value]) => 
-                    value ? (
-                      <div key={key} className="flex items-center space-x-2">
-                        <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span className="text-sm text-gray-700 capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
-                      </div>
-                    ) : null
+                <div className="flex justify-between items-start mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">Features & Description</h2>
+                  <Button
+                    onClick={() => navigate('/property/new/features')}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                  >
+                    Edit
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  {propertyData.features?.description && (
+                    <p className="text-gray-700 mb-4">{propertyData.features.description}</p>
                   )}
+                  <div className="flex flex-wrap gap-2">
+                    {propertyData.features?.amenities && 
+                      Object.entries(propertyData.features.amenities)
+                        .filter(([key, value]) => value)
+                        .map(([key]) => (
+                          <span key={key} className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                          </span>
+                        ))
+                    }
+                  </div>
                 </div>
               </div>
 
-              {/* Description */}
+              {/* Documents */}
               <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Description</h3>
-                <p className="text-gray-700">{formData.description || 'No description provided'}</p>
+                <div className="flex justify-between items-start mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">Documents</h2>
+                  <Button
+                    onClick={() => navigate('/property/new/documents')}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                  >
+                    Edit
+                  </Button>
+                </div>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  {propertyData.documents?.map(doc => (
+                    <div key={doc.id} className="flex items-center justify-between py-2">
+                      <span className="text-gray-700">{doc.title}</span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                        doc.status === 'verified' ? 'bg-green-100 text-green-700' :
+                        doc.status === 'processing' ? 'bg-yellow-100 text-yellow-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {doc.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </Card>
           </div>
 
-          {/* Pricing & Publish */}
+          {/* Sidebar */}
           <div className="space-y-6">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Pricing Details</h3>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Monthly Rent (€)
-                  </label>
-                  <input
-                    type="number"
-                    name="monthlyRent"
-                    value={pricing.monthlyRent}
-                    onChange={handlePricingChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    required
-                  />
+            {/* LLHARScore */}
+            {llharScore && (
+              <Card className="p-6 bg-gradient-to-br from-blue-50 to-blue-100 text-center">
+                <h3 className="font-bold text-xl mb-2">Predicted LLHARScore™</h3>
+                <div className="my-4">
+                  <p className="text-6xl font-bold text-blue-600">{llharScore.overall}</p>
+                  <p className="text-sm text-gray-600 mt-2">Vendibility Score</p>
                 </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Security Deposit (€)
-                  </label>
-                  <input
-                    type="number"
-                    name="deposit"
-                    value={pricing.deposit}
-                    onChange={handlePricingChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Utilities
-                  </label>
-                  <select
-                    name="utilities"
-                    value={pricing.utilities}
-                    onChange={handlePricingChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    <option value="not included">Not Included</option>
-                    <option value="partially included">Partially Included</option>
-                    <option value="fully included">Fully Included</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Pet Deposit (€)
-                  </label>
-                  <input
-                    type="number"
-                    name="petDeposit"
-                    value={pricing.petDeposit}
-                    onChange={handlePricingChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Optional"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Late Fee (€)
-                  </label>
-                  <input
-                    type="number"
-                    name="lateFee"
-                    value={pricing.lateFee}
-                    onChange={handlePricingChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    placeholder="Optional"
-                  />
-                </div>
-              </div>
-            </Card>
-
-            {/* Publish Actions */}
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Ready to Publish?</h3>
-              
-              <div className="space-y-4">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <div className="flex items-center space-x-2">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                    <span className="text-sm font-medium text-green-800">All requirements completed</span>
+                <div className="mt-4 pt-4 border-t border-blue-200">
+                  <div className="space-y-2 text-left text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Location</span>
+                      <span className="font-semibold">{llharScore.breakdown.location}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Condition</span>
+                      <span className="font-semibold">{llharScore.breakdown.condition}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Market Demand</span>
+                      <span className="font-semibold">{llharScore.breakdown.marketDemand}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-700">Documentation</span>
+                      <span className="font-semibold">{llharScore.breakdown.documentation}</span>
+                    </div>
                   </div>
                 </div>
+              </Card>
+            )}
 
-                <div className="space-y-2 text-sm text-gray-600">
-                  <p>✓ Property details verified</p>
-                  <p>✓ Location confirmed</p>
-                  <p>✓ Features documented</p>
-                  <p>✓ Documents uploaded</p>
-                  <p>✓ Pricing set</p>
+            {/* Price Suggestion */}
+            {priceSuggestion && (
+              <Card className="p-6">
+                <h3 className="font-bold text-xl mb-4">AI Price Analysis</h3>
+                <div className="mb-4">
+                  <p className="text-sm text-gray-600 mb-1">Your Price</p>
+                  <p className="text-3xl font-bold text-blue-600">
+                    €{priceSuggestion.recommended.toLocaleString()}
+                  </p>
                 </div>
-
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={handleBack}
-                    className="flex-1"
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    onClick={handlePublish}
-                    className="flex-1"
-                  >
-                    Publish Listing
-                  </Button>
+                <div className="mb-4">
+                  <p className="text-sm text-gray-600 mb-1">Market Range</p>
+                  <p className="font-semibold">
+                    €{Math.round(priceSuggestion.range.min).toLocaleString()} - €{Math.round(priceSuggestion.range.max).toLocaleString()}
+                  </p>
                 </div>
-              </div>
-            </Card>
+                <div className="space-y-2">
+                  {priceSuggestion.insights.map((insight, idx) => (
+                    <div key={idx} className="flex items-start gap-2">
+                      <span className="text-green-500 mt-1">✓</span>
+                      <p className="text-sm text-gray-700">{insight}</p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
 
-            {/* Tips */}
+            {/* Terms & Publish */}
             <Card className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Publishing Tips</h3>
-              <div className="space-y-3 text-sm text-gray-600">
-                <div className="flex items-start space-x-2">
-                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <p>Your listing will be visible to potential tenants immediately</p>
-                </div>
-                <div className="flex items-start space-x-2">
-                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <p>You can edit your listing anytime from your dashboard</p>
-                </div>
-                <div className="flex items-start space-x-2">
-                  <svg className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <p>We'll notify you when you receive applications</p>
-                </div>
+              <h3 className="font-bold text-xl mb-4">Ready to Publish?</h3>
+              
+              <div className="mb-4">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="mt-1 h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
+                  <span className="text-sm text-gray-700">
+                    I agree to the <a href="/terms" className="text-blue-600 underline font-semibold">Listing Terms & Conditions</a> and confirm that all information provided is accurate.
+                  </span>
+                </label>
               </div>
+
+              <Button
+                onClick={handlePublish}
+                disabled={!termsAccepted || publishing}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg text-lg disabled:bg-gray-400 mb-3"
+              >
+                {publishing ? '🚀 Publishing...' : '🚀 Publish Listing'}
+              </Button>
+
+              <Button
+                onClick={handleSaveDraft}
+                className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg"
+              >
+                💾 Save as Draft
+              </Button>
             </Card>
           </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default PropertyListingStep5
+export default PropertyListingStep5;

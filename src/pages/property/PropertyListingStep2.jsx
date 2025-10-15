@@ -1,256 +1,242 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Input from '../../components/ui/Input'
-import Card from '../../components/ui/Card'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
+import Input from '../../components/ui/Input';
 
 const PropertyListingStep2 = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    address: '',
+    street: '',
+    number: '',
     city: '',
-    state: '',
-    zipCode: '',
-    country: 'Spain',
+    postalCode: '',
     neighborhood: '',
-    coordinates: {
-      lat: '',
-      lng: ''
+    floor: '',
+    door: ''
+  });
+  const [aiInsight, setAiInsight] = useState('');
+
+  useEffect(() => {
+    // Check if we have property draft from step 1
+    const draft = sessionStorage.getItem('propertyDraft');
+    if (!draft) {
+      navigate('/property/new/details');
     }
-  })
+  }, [navigate]);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
-  const handleNext = () => {
-    // Get existing data and merge
-    const existingData = JSON.parse(localStorage.getItem('propertyListing_data') || '{}')
-    const updatedData = { ...existingData, location: formData }
-    localStorage.setItem('propertyListing_data', JSON.stringify(updatedData))
-    navigate('/property/new/features')
-  }
+  const handleAddressComplete = () => {
+    // Simulate AI insight based on location
+    if (formData.city && formData.neighborhood) {
+      setAiInsight(`${formData.neighborhood} is a highly sought-after area in ${formData.city}. Properties here typically have 15% higher demand. Average rental prices: €1,100-1,500/month.`);
+    }
+  };
 
-  const handleBack = () => {
-    navigate('/property/new/details')
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    setTimeout(() => {
+      // Update property draft
+      const draft = JSON.parse(sessionStorage.getItem('propertyDraft'));
+      sessionStorage.setItem('propertyDraft', JSON.stringify({
+        ...draft,
+        location: formData
+      }));
+      setLoading(false);
+      navigate('/property/new/features');
+    }, 1000);
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-6xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">Location & Address</span>
-            <span className="text-sm font-medium text-gray-700">Step 2 of 5</span>
+          <div className="flex justify-between items-center mb-2">
+            <p className="font-semibold text-blue-800">Step 2 of 5: Location & Address</p>
+            <p className="text-sm text-gray-500">40% Complete</p>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-primary-600 h-2 rounded-full transition-all duration-300" style={{ width: '40%' }}></div>
+          <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: '40%' }}></div>
           </div>
         </div>
 
-        <Card className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Property Location
-            </h1>
-            <p className="text-gray-600">
-              Provide the exact location of your property
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Left Column: Form */}
+          <div>
+            <Card className="p-8">
+              <h1 className="text-3xl font-bold mb-2">Where Is Your Property?</h1>
+              <p className="text-gray-600 mb-8">Precise location helps tenants find you easily</p>
+
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* City */}
+                <div>
+                  <label className="block font-bold text-gray-700 mb-2">City *</label>
+                  <Input
+                    type="text"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    onBlur={handleAddressComplete}
+                    placeholder="Barcelona"
+                    required
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Neighborhood */}
+                <div>
+                  <label className="block font-bold text-gray-700 mb-2">Neighborhood / District *</label>
+                  <Input
+                    type="text"
+                    name="neighborhood"
+                    value={formData.neighborhood}
+                    onChange={handleInputChange}
+                    onBlur={handleAddressComplete}
+                    placeholder="Eixample"
+                    required
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Street */}
+                <div>
+                  <label className="block font-bold text-gray-700 mb-2">Street *</label>
+                  <Input
+                    type="text"
+                    name="street"
+                    value={formData.street}
+                    onChange={handleInputChange}
+                    placeholder="Carrer de Valencia"
+                    required
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Number, Floor, Door */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <label className="block font-bold text-gray-700 mb-2">Number *</label>
+                    <Input
+                      type="text"
+                      name="number"
+                      value={formData.number}
+                      onChange={handleInputChange}
+                      placeholder="123"
+                      required
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-gray-700 mb-2">Floor</label>
+                    <Input
+                      type="text"
+                      name="floor"
+                      value={formData.floor}
+                      onChange={handleInputChange}
+                      placeholder="3rd"
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-gray-700 mb-2">Door</label>
+                    <Input
+                      type="text"
+                      name="door"
+                      value={formData.door}
+                      onChange={handleInputChange}
+                      placeholder="2A"
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+
+                {/* Postal Code */}
+                <div>
+                  <label className="block font-bold text-gray-700 mb-2">Postal Code *</label>
+                  <Input
+                    type="text"
+                    name="postalCode"
+                    value={formData.postalCode}
+                    onChange={handleInputChange}
+                    placeholder="08009"
+                    required
+                    className="w-full"
+                  />
+                </div>
+
+                {/* AI Insight */}
+                {aiInsight && (
+                  <div className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+                    <div className="flex items-start">
+                      <span className="text-2xl mr-3">🎯</span>
+                      <div>
+                        <p className="font-semibold text-blue-900">AI Location Insight</p>
+                        <p className="text-sm text-blue-800 mt-1">{aiInsight}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Navigation Buttons */}
+                <div className="flex justify-between items-center pt-6 border-t">
+                  <Button
+                    type="button"
+                    onClick={() => navigate('/property/new/details')}
+                    className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg"
+                  >
+                    ← Back
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={loading || !formData.city || !formData.street || !formData.number || !formData.postalCode}
+                    className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg disabled:bg-gray-400"
+                  >
+                    {loading ? 'Saving...' : 'Next: Features →'}
+                  </Button>
+                </div>
+              </form>
+            </Card>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); handleNext(); }}>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
-                <Input
-                  type="text"
-                  name="address"
-                  label="Street Address"
-                  placeholder="123 Main Street"
-                  value={formData.address}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <Input
-                type="text"
-                name="city"
-                label="City"
-                placeholder="Madrid"
-                value={formData.city}
-                onChange={handleChange}
-                required
-              />
-
-              <Input
-                type="text"
-                name="state"
-                label="State/Province"
-                placeholder="Madrid"
-                value={formData.state}
-                onChange={handleChange}
-                required
-              />
-
-              <Input
-                type="text"
-                name="zipCode"
-                label="Postal Code"
-                placeholder="28001"
-                value={formData.zipCode}
-                onChange={handleChange}
-                required
-              />
-
-              <div>
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Country
-                  </label>
-                  <select
-                    name="country"
-                    value={formData.country}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 outline-none"
-                    required
-                  >
-                    <option value="Spain">Spain</option>
-                    <option value="Portugal">Portugal</option>
-                    <option value="France">France</option>
-                    <option value="Germany">Germany</option>
-                    <option value="Italy">Italy</option>
-                    <option value="UK">United Kingdom</option>
-                  </select>
+          {/* Right Column: Map Placeholder */}
+          <div>
+            <Card className="p-6 h-full min-h-[600px]">
+              <h3 className="font-bold text-xl mb-4">Location Preview</h3>
+              <div className="bg-gray-100 rounded-lg h-full flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-6xl mb-4">📍</div>
+                  <p className="text-gray-600">
+                    {formData.city || formData.neighborhood || formData.street 
+                      ? `${formData.street || ''} ${formData.number || ''}, ${formData.neighborhood || ''}, ${formData.city || ''}`
+                      : 'Enter address to see location on map'}
+                  </p>
+                  {formData.city && (
+                    <div className="mt-6 p-4 bg-white rounded-lg shadow">
+                      <p className="text-sm text-gray-500 mb-2">Nearby Amenities</p>
+                      <div className="space-y-1 text-sm">
+                        <p>🚇 Metro Station - 300m</p>
+                        <p>🏪 Supermarket - 150m</p>
+                        <p>🏥 Hospital - 1.2km</p>
+                        <p>🏫 School - 500m</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
-
-              <Input
-                type="text"
-                name="neighborhood"
-                label="Neighborhood/District"
-                placeholder="Centro, Salamanca, etc."
-                value={formData.neighborhood}
-                onChange={handleChange}
-              />
-
-              {/* Map Placeholder */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Property Location
-                </label>
-                <div className="w-full h-64 bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
-                  <div className="text-center">
-                    <svg className="w-12 h-12 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <p className="text-gray-500">Interactive map will be displayed here</p>
-                    <p className="text-sm text-gray-400">Click to set exact location</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Coordinates (Hidden fields for now) */}
-              <Input
-                type="hidden"
-                name="coordinates.lat"
-                value={formData.coordinates.lat}
-              />
-              <Input
-                type="hidden"
-                name="coordinates.lng"
-                value={formData.coordinates.lng}
-              />
-            </div>
-
-            {/* Nearby Amenities */}
-            <div className="mt-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Nearby Amenities</h3>
-              <div className="grid md:grid-cols-3 gap-4">
-                <div className="space-y-3">
-                  <h4 className="font-medium text-gray-700">Transportation</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Metro Station</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Bus Stop</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Train Station</span>
-                    </label>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h4 className="font-medium text-gray-700">Shopping & Services</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Supermarket</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Shopping Mall</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Restaurants</span>
-                    </label>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <h4 className="font-medium text-gray-700">Healthcare & Education</h4>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">Hospital</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">School</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" className="rounded text-primary-600 focus:ring-primary-500" />
-                      <span className="ml-2 text-sm text-gray-600">University</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-4 mt-8">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleBack}
-                className="flex-1"
-              >
-                Back: Basic Details
-              </Button>
-              <Button
-                type="submit"
-                className="flex-1"
-              >
-                Next: Features & Amenities
-              </Button>
-            </div>
-          </form>
-        </Card>
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default PropertyListingStep2
+export default PropertyListingStep2;

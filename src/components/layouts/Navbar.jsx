@@ -57,8 +57,24 @@ const Navbar = ({ transparent = false }) => {
                       </Link>
                     )}
                     {user?.role === 'Owner' && (
-                      <Link to="/dashboard/owner" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
-                        Owner Dashboard
+                      <>
+                        <Link to="/dashboard/owner" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                          Owner Dashboard
+                        </Link>
+                        <Link to="/dashboard/owner/analytics" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                          Portfolio Analytics
+                        </Link>
+                        <Link to="/dashboard/owner/applications" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                          Tenant Applications
+                        </Link>
+                        <Link to="/dashboard/property-comparison" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                          Property Comparison
+                        </Link>
+                      </>
+                    )}
+                    {user?.role === 'Tenant' && (
+                      <Link to="/dashboard/tenant/applications" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                        My Applications
                       </Link>
                     )}
                     <Link to="/dashboard/profile" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
@@ -81,6 +97,9 @@ const Navbar = ({ transparent = false }) => {
                     </Link>
                     <Link to="/dashboard/matches" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
                       AI Matches
+                    </Link>
+                    <Link to="/dashboard/maintenance" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">
+                      Maintenance
                     </Link>
                     <div className="border-t border-gray-200 my-2"></div>
                     <Link to="/dashboard/financial-insights" className="block px-4 py-2 text-gray-700 hover:bg-primary-50 hover:text-primary-600">

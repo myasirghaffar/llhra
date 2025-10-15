@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/layouts/Navbar'
@@ -9,6 +9,15 @@ const Dashboard = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('overview')
+
+  // Auto-redirect to role-specific dashboard
+  useEffect(() => {
+    if (user?.role === 'Owner') {
+      navigate('/dashboard/owner')
+    } else if (user?.role === 'Tenant') {
+      navigate('/dashboard/tenant')
+    }
+  }, [user, navigate])
 
   // Mock data
   const onboardingStatus = {

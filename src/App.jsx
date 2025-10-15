@@ -21,6 +21,10 @@ import PaymentSchedule from './pages/payments/PaymentSchedule'
 import PaymentCheckout from './pages/payments/PaymentCheckout'
 import Marketplace from './pages/marketplace/Marketplace'
 import TenantDashboard from './pages/dashboard/TenantDashboard'
+import TenantApplications from './pages/dashboard/TenantApplications'
+import OwnerPropertyDetail from './pages/dashboard/OwnerPropertyDetail'
+import OwnerAnalytics from './pages/dashboard/OwnerAnalytics'
+import MaintenanceRequests from './pages/dashboard/MaintenanceRequests'
 import MyProfile from './pages/dashboard/MyProfile'
 import MyDocuments from './pages/dashboard/MyDocuments'
 import MyContracts from './pages/dashboard/MyContracts'
@@ -51,8 +55,12 @@ function App() {
           <Route path="/onboarding/documents" element={<OnboardingDocuments />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/tenant" element={<TenantDashboard />} />
+          <Route path="/dashboard/tenant/applications" element={<TenantApplications />} />
           <Route path="/dashboard/owner" element={<OwnerDashboard />} />
-          <Route path="/dashboard/property/:id" element={<PropertyManagementDashboard />} />
+          <Route path="/dashboard/owner/applications" element={<TenantApplications />} />
+          <Route path="/dashboard/owner/analytics" element={<OwnerAnalytics />} />
+          <Route path="/dashboard/maintenance" element={<MaintenanceRequests />} />
+          <Route path="/dashboard/property/:property_id" element={<OwnerPropertyDetail />} />
           <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/property/new/details" element={<PropertyListingStep1 />} />
           <Route path="/property/new/location" element={<PropertyListingStep2 />} />

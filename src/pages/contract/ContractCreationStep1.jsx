@@ -1,300 +1,229 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Input from '../../components/ui/Input'
-import Card from '../../components/ui/Card'
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
 
 const ContractCreationStep1 = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const propertyId = searchParams.get('propertyId');
+  const tenantId = searchParams.get('tenantId');
+
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    contractType: 'rental',
-    propertyId: '',
-    tenantId: '',
-    startDate: '',
-    endDate: '',
-    monthlyRent: '',
-    deposit: '',
-    parties: {
-      owner: '',
-      tenant: '',
-      agent: ''
+    contractType: 'Rental Agreement',
+    selectedTenant: tenantId || '',
+    propertyId: propertyId || ''
+  });
+
+  const [property, setProperty] = useState({
+    id: propertyId,
+    title: 'Modern Apartment in Eixample',
+    address: 'Carrer de Valencia, 123, Barcelona',
+    rent: 1200
+  });
+
+  const [applicants, setApplicants] = useState([
+    {
+      id: 'tenant-1',
+      name: 'Sarah Johnson',
+      email: 'sarah.johnson@email.com',
+      llharScore: 92,
+      status: 'Approved',
+      monthlyIncome: 4500
+    },
+    {
+      id: 'tenant-2',
+      name: 'Michael Chen',
+      email: 'michael.chen@email.com',
+      llharScore: 85,
+      status: 'Pending Review',
+      monthlyIncome: 2800
+    },
+    {
+      id: 'tenant-3',
+      name: 'David Martinez',
+      email: 'david.martinez@email.com',
+      llharScore: 95,
+      status: 'Approved',
+      monthlyIncome: 5000
     }
-  })
+  ]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    if (name.includes('.')) {
-      const [parent, child] = name.split('.')
-      setFormData(prev => ({
-        ...prev,
-        [parent]: {
-          ...prev[parent],
-          [child]: value
-        }
-      }))
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }))
+  useEffect(() => {
+    if (!propertyId) {
+      alert('Please select a property first');
+      navigate('/dashboard/owner');
     }
-  }
+  }, [propertyId, navigate]);
 
-  const handleNext = () => {
-    localStorage.setItem('contractCreation_data', JSON.stringify(formData))
-    navigate('/contract/new/terms')
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!formData.selectedTenant) {
+      alert('Please select a tenant');
+      return;
+    }
 
-  const handleBack = () => {
-    navigate(-1)
-  }
+    setLoading(true);
+
+    setTimeout(() => {
+      // Create contract draft
+      const contractDraft = {
+        id: 'contract-' + Date.now(),
+        ...formData,
+        property,
+        createdAt: new Date().toISOString()
+      };
+      
+      sessionStorage.setItem('contractDraft', JSON.stringify(contractDraft));
+      setLoading(false);
+      navigate('/contract/new/terms');
+    }, 1000);
+  };
+
+  const selectedTenantData = applicants.find(a => a.id === formData.selectedTenant);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-4xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">Contract Type & Parties</span>
-            <span className="text-sm font-medium text-gray-700">Step 1 of 3</span>
+          <div className="flex justify-between items-center mb-2">
+            <p className="font-semibold text-blue-800">Step 1 of 4: Select Type & Parties</p>
+            <p className="text-sm text-gray-500">25% Complete</p>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-primary-600 h-2 rounded-full transition-all duration-300" style={{ width: '33%' }}></div>
+          <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: '25%' }}></div>
           </div>
         </div>
 
         <Card className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Create New Contract
-            </h1>
-            <p className="text-gray-600">
-              Select contract type and define the parties involved
-            </p>
-          </div>
+          <h1 className="text-3xl font-bold mb-2">Create New Contract</h1>
+          <p className="text-gray-600 mb-8">Define the contract type and select the tenant</p>
 
-          <form onSubmit={(e) => { e.preventDefault(); handleNext(); }}>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Property Display */}
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg border-2 border-blue-200">
+              <p className="text-sm text-blue-700 font-semibold mb-1">Contract For Property:</p>
+              <p className="font-bold text-xl text-blue-900">{property.title}</p>
+              <p className="text-sm text-blue-700">{property.address}</p>
+              <p className="text-sm text-blue-600 mt-2">Monthly Rent: €{property.rent}</p>
+            </div>
+
             {/* Contract Type */}
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Contract Type</h3>
-              <div className="grid md:grid-cols-2 gap-4">
-                <label className={`flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:border-primary-300 ${
-                  formData.contractType === 'rental'
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200 hover:bg-gray-50'
-                }`}>
-                  <input
-                    type="radio"
-                    name="contractType"
-                    value="rental"
-                    checked={formData.contractType === 'rental'}
-                    onChange={handleChange}
-                    className="sr-only"
-                  />
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                      </svg>
+            <div>
+              <label className="block font-bold text-gray-700 mb-3">Contract Type</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  { value: 'Rental Agreement', label: 'Rental Agreement', icon: '🏠', description: 'Standard long-term rental contract' },
+                  { value: 'Reservation Contract', label: 'Reservation Contract', icon: '📝', description: 'Reserve property before rental' }
+                ].map(type => (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, contractType: type.value }))}
+                    className={`p-4 rounded-lg border-2 text-left transition-all ${
+                      formData.contractType === type.value
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white text-gray-700 border-gray-300 hover:border-blue-400'
+                    }`}
+                  >
+                    <div className="text-2xl mb-2">{type.icon}</div>
+                    <div className="font-bold mb-1">{type.label}</div>
+                    <div className={`text-xs ${formData.contractType === type.value ? 'text-blue-100' : 'text-gray-500'}`}>
+                      {type.description}
                     </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">Rental Agreement</h4>
-                      <p className="text-sm text-gray-600">Standard residential rental contract</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Select Tenant */}
+            <div>
+              <label className="block font-bold text-gray-700 mb-3">Select Applicant / Tenant</label>
+              <div className="space-y-3">
+                {applicants.map(applicant => (
+                  <div
+                    key={applicant.id}
+                    onClick={() => setFormData(prev => ({ ...prev, selectedTenant: applicant.id }))}
+                    className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                      formData.selectedTenant === applicant.id
+                        ? 'bg-blue-50 border-blue-600'
+                        : 'bg-white border-gray-300 hover:border-blue-400'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <p className="font-bold text-lg">{applicant.name}</p>
+                          <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                            applicant.status === 'Approved' 
+                              ? 'bg-green-100 text-green-700' 
+                              : 'bg-yellow-100 text-yellow-700'
+                          }`}>
+                            {applicant.status}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-600">{applicant.email}</p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          Monthly Income: <span className="font-semibold">€{applicant.monthlyIncome.toLocaleString()}</span>
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <div className={`inline-flex items-center justify-center w-14 h-14 rounded-full ${
+                          applicant.llharScore >= 85 ? 'bg-green-100 text-green-600' :
+                          applicant.llharScore >= 70 ? 'bg-yellow-100 text-yellow-600' :
+                          'bg-red-100 text-red-600'
+                        }`}>
+                          <span className="text-xl font-bold">{applicant.llharScore}</span>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">LLHARScore™</p>
+                      </div>
                     </div>
                   </div>
-                </label>
-
-                <label className={`flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 hover:border-primary-300 ${
-                  formData.contractType === 'sale'
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200 hover:bg-gray-50'
-                }`}>
-                  <input
-                    type="radio"
-                    name="contractType"
-                    value="sale"
-                    checked={formData.contractType === 'sale'}
-                    onChange={handleChange}
-                    className="sr-only"
-                  />
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">Sales Agreement</h4>
-                      <p className="text-sm text-gray-600">Property purchase contract</p>
-                    </div>
-                  </div>
-                </label>
+                ))}
               </div>
             </div>
 
-            {/* Property Selection */}
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Property</h3>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Select Property
-                </label>
-                <select
-                  name="propertyId"
-                  value={formData.propertyId}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 outline-none"
-                  required
-                >
-                  <option value="">Choose a property</option>
-                  <option value="1">Modern Apartment in City Center - Madrid</option>
-                  <option value="2">Luxury Penthouse with Ocean View - Barcelona</option>
-                  <option value="3">Cozy Studio near University - Valencia</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Parties Information */}
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Parties Involved</h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <Input
-                    type="text"
-                    name="parties.owner"
-                    label="Property Owner"
-                    placeholder="John Smith"
-                    value={formData.parties.owner}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div>
-                  <Input
-                    type="text"
-                    name="parties.tenant"
-                    label="Tenant/Buyer"
-                    placeholder="Jane Doe"
-                    value={formData.parties.tenant}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <Input
-                    type="text"
-                    name="parties.agent"
-                    label="Agent (Optional)"
-                    placeholder="Real Estate Agent Name"
-                    value={formData.parties.agent}
-                    onChange={handleChange}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Contract Duration */}
-            {formData.contractType === 'rental' && (
-              <div className="mb-8">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Contract Duration</h3>
-                <div className="grid md:grid-cols-2 gap-6">
+            {/* Selected Tenant Summary */}
+            {selectedTenantData && (
+              <div className="p-4 bg-green-50 border-l-4 border-green-500 rounded">
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl">✓</span>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Start Date
-                    </label>
-                    <input
-                      type="date"
-                      name="startDate"
-                      value={formData.startDate}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 outline-none"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      End Date
-                    </label>
-                    <input
-                      type="date"
-                      name="endDate"
-                      value={formData.endDate}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200 outline-none"
-                      required
-                    />
+                    <p className="font-semibold text-green-900">Selected Tenant</p>
+                    <p className="text-sm text-green-800 mt-1">
+                      You've selected <strong>{selectedTenantData.name}</strong> (LLHARScore: {selectedTenantData.llharScore}) 
+                      for a {formData.contractType}
+                    </p>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Financial Terms */}
-            <div className="mb-8">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Financial Terms</h3>
-              <div className="grid md:grid-cols-2 gap-6">
-                <Input
-                  type="number"
-                  name="monthlyRent"
-                  label={formData.contractType === 'rental' ? 'Monthly Rent (€)' : 'Purchase Price (€)'}
-                  placeholder="1200"
-                  value={formData.monthlyRent}
-                  onChange={handleChange}
-                  required
-                />
-                <Input
-                  type="number"
-                  name="deposit"
-                  label={formData.contractType === 'rental' ? 'Security Deposit (€)' : 'Down Payment (€)'}
-                  placeholder="2400"
-                  value={formData.deposit}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Legal Notice */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">Legal Notice</h3>
-                  <p className="text-sm text-gray-700">
-                    This contract will be generated using AI and reviewed by our legal team. 
-                    All parties will receive a copy for review before signing.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-4">
+            {/* Navigation Buttons */}
+            <div className="flex justify-between items-center pt-6 border-t">
               <Button
                 type="button"
-                variant="secondary"
-                onClick={handleBack}
-                className="flex-1"
+                onClick={() => navigate('/dashboard/owner')}
+                className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="flex-1"
+                disabled={loading || !formData.selectedTenant}
+                className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg disabled:bg-gray-400"
               >
-                Next: Define Terms
+                {loading ? 'Creating...' : 'Next: Define Terms →'}
               </Button>
             </div>
           </form>
         </Card>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ContractCreationStep1
+export default ContractCreationStep1;

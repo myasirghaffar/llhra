@@ -38,6 +38,37 @@ export const AuthProvider = ({ children }) => {
     return { success: true, user: newUser }
   }
 
+  const login = async (email, password) => {
+    // Mock login
+    const mockUser = {
+      id: Math.random().toString(36).substr(2, 9),
+      email,
+      fullName: 'Demo User',
+      role: email.includes('owner') ? 'Owner' : 'Tenant',
+      verified: true,
+      profile_complete: true,
+      documents_uploaded: true
+    }
+    setUser(mockUser)
+    localStorage.setItem('llhar_user', JSON.stringify(mockUser))
+    return { success: true, user: mockUser }
+  }
+
+  const loginAsDemo = (role) => {
+    const demoUser = {
+      id: 'demo-' + role.toLowerCase(),
+      email: `demo.${role.toLowerCase()}@llhar.com`,
+      fullName: `Demo ${role}`,
+      role: role,
+      verified: true,
+      profile_complete: true,
+      documents_uploaded: true
+    }
+    setUser(demoUser)
+    localStorage.setItem('llhar_user', JSON.stringify(demoUser))
+    return demoUser
+  }
+
   const logout = () => {
     setUser(null)
     localStorage.removeItem('llhar_user')
@@ -53,6 +84,8 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     signup,
+    login,
+    loginAsDemo,
     logout,
     updateUser
   }

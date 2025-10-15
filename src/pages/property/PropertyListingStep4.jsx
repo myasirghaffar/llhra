@@ -1,245 +1,288 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import Navbar from '../../components/layouts/Navbar'
-import Button from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Card from '../../components/ui/Card';
+import Button from '../../components/ui/Button';
 
-const PropertyListingStep4 = () => {
-  const navigate = useNavigate()
-  const [documents, setDocuments] = useState([
-    { id: 1, type: 'Property Title Deed', status: 'pending', file: null, progress: 0 },
-    { id: 2, type: 'Property Photos', status: 'pending', file: null, progress: 0 },
-    { id: 3, type: 'Floor Plan', status: 'pending', file: null, progress: 0 },
-    { id: 4, type: 'Energy Certificate', status: 'pending', file: null, progress: 0 },
-    { id: 5, type: 'Property Tax Receipt', status: 'pending', file: null, progress: 0 }
-  ])
+const DocumentUploader = ({ doc, onUpload, onConfirm }) => {
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState(doc.status || 'pending');
+  const [aiSuggestion, setAiSuggestion] = useState('');
+  const [uploading, setUploading] = useState(false);
 
-  const handleFileUpload = (docId, file) => {
-    setDocuments(docs => docs.map(doc => 
-      doc.id === docId ? { ...doc, file, status: 'uploading', progress: 0 } : doc
-    ))
+  const handleFileChange = async (e) => {
+    const selectedFile = e.target.files[0];
+    if (!selectedFile) return;
 
-    // Simulate upload progress
-    let progress = 0
-    const interval = setInterval(() => {
-      progress += 20
-      setDocuments(docs => docs.map(doc => 
-        doc.id === docId ? { ...doc, progress } : doc
-      ))
-      
-      if (progress >= 100) {
-        clearInterval(interval)
-        // Simulate processing
-        setTimeout(() => {
-          setDocuments(docs => docs.map(doc => 
-            doc.id === docId ? { ...doc, status: 'verified' } : doc
-          ))
-        }, 1000)
-      }
-    }, 200)
-  }
+    setFile(selectedFile);
+    setUploading(true);
+    setStatus('uploading');
 
-  const handleNext = () => {
-    const existingData = JSON.parse(localStorage.getItem('propertyListing_data') || '{}')
-    const updatedData = { ...existingData, documents: documents }
-    localStorage.setItem('propertyListing_data', JSON.stringify(updatedData))
-    navigate('/property/new/review')
-  }
+    // Simulate upload and AI classification
+    setTimeout(() => {
+      setStatus('classifying');
+      setTimeout(() => {
+        const suggestions = {
+          'deed': 'Property Deed (Nota Simple)',
+          'energy_cert': 'Energy Performance Certificate',
+          'insurance': 'Building Insurance Policy',
+          'ibi': 'IBI Tax Receipt'
+        };
+        setAiSuggestion(suggestions[doc.type] || doc.title);
+        setStatus('confirming');
+        setUploading(false);
+      }, 1500);
+    }, 1000);
+  };
 
-  const handleBack = () => {
-    navigate('/property/new/features')
-  }
+  const handleConfirm = () => {
+    setStatus('processing');
+    onConfirm(doc.id);
+  };
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'verified':
-        return (
-          <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        )
-      case 'uploading':
-        return (
-          <div className="w-6 h-6 border-3 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-        )
-      default:
-        return (
-          <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
-        )
-    }
-  }
-
-  const getStatusText = (status) => {
-    switch (status) {
-      case 'verified':
-        return 'Verified ✓'
-      case 'uploading':
-        return 'Uploading...'
-      default:
-        return 'Ready to Upload'
-    }
-  }
-
-  const allDocumentsUploaded = documents.every(doc => doc.status === 'verified')
+  const statusIcons = {
+    'pending': '⏳',
+    'uploading': '⬆️',
+    'classifying': '🤖',
+    'confirming': '❓',
+    'processing': '⚙️',
+    'verified': '✅'
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <Card className="p-4">
+      <div className="flex items-center justify-between">
+        <div className="flex-1">
+          <h4 className="font-bold text-gray-800 flex items-center gap-2">
+            <span>{statusIcons[status]}</span>
+            {doc.title}
+          </h4>
+          <p className="text-sm text-gray-500 mt-1">
+            {file ? file.name : doc.description}
+          </p>
+        </div>
+        
+        <div className="ml-4">
+          {status === 'pending' && (
+            <label className="cursor-pointer">
+              <input 
+                type="file" 
+                onChange={handleFileChange} 
+                accept=".pdf,.jpg,.jpeg,.png"
+                className="hidden"
+              />
+              <div className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">
+                Upload
+              </div>
+            </label>
+          )}
+          
+          {status === 'uploading' && (
+            <div className="text-blue-600 font-semibold">Uploading...</div>
+          )}
+          
+          {status === 'classifying' && (
+            <div className="text-purple-600 font-semibold">AI analyzing...</div>
+          )}
+          
+          {status !== 'pending' && status !== 'uploading' && status !== 'classifying' && (
+            <span className={`px-3 py-1 rounded-full text-sm font-bold ${
+              status === 'verified' ? 'bg-green-100 text-green-700' : 
+              status === 'processing' ? 'bg-yellow-100 text-yellow-700' :
+              'bg-gray-100 text-gray-700'
+            }`}>
+              {status.charAt(0).toUpperCase() + status.slice(1)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {status === 'confirming' && aiSuggestion && (
+        <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <p className="text-sm text-blue-900">
+            <span className="font-semibold">AI Suggestion:</span> This appears to be a <strong>{aiSuggestion}</strong>. Is that correct?
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Button 
+              onClick={handleConfirm}
+              className="bg-blue-600 text-white font-semibold px-4 py-1 rounded text-sm hover:bg-blue-700"
+            >
+              ✓ Confirm
+            </Button>
+            <Button 
+              onClick={() => setStatus('pending')}
+              className="bg-gray-200 text-gray-700 font-semibold px-4 py-1 rounded text-sm hover:bg-gray-300"
+            >
+              ✗ Upload Different File
+            </Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+};
+
+const PropertyListingStep4 = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [documents, setDocuments] = useState([
+    {
+      id: 1,
+      title: 'Property Deed (Nota Simple)',
+      type: 'deed',
+      description: 'Official property ownership document',
+      status: 'pending',
+      required: true
+    },
+    {
+      id: 2,
+      title: 'Energy Performance Certificate',
+      type: 'energy_cert',
+      description: 'Valid energy efficiency certificate',
+      status: 'pending',
+      required: true
+    },
+    {
+      id: 3,
+      title: 'Building Insurance',
+      type: 'insurance',
+      description: 'Current building insurance policy',
+      status: 'pending',
+      required: false
+    },
+    {
+      id: 4,
+      title: 'IBI Tax Receipt',
+      type: 'ibi',
+      description: 'Latest property tax payment receipt',
+      status: 'pending',
+      required: false
+    }
+  ]);
+
+  useEffect(() => {
+    const draft = sessionStorage.getItem('propertyDraft');
+    if (!draft) {
+      navigate('/property/new/details');
+    }
+  }, [navigate]);
+
+  const handleDocumentConfirm = (docId) => {
+    setDocuments(prev => 
+      prev.map(doc => 
+        doc.id === docId ? { ...doc, status: 'processing' } : doc
+      )
+    );
+  };
+
+  const canProceed = documents
+    .filter(doc => doc.required)
+    .every(doc => ['processing', 'verified'].includes(doc.status));
+
+  const handleSubmit = () => {
+    setLoading(true);
+    setTimeout(() => {
+      const draft = JSON.parse(sessionStorage.getItem('propertyDraft'));
+      sessionStorage.setItem('propertyDraft', JSON.stringify({
+        ...draft,
+        documents: documents
+      }));
+      setLoading(false);
+      navigate('/property/new/review');
+    }, 1000);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-8">
+      <div className="max-w-4xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-gray-700">Documentation Upload</span>
-            <span className="text-sm font-medium text-gray-700">Step 4 of 5</span>
+          <div className="flex justify-between items-center mb-2">
+            <p className="font-semibold text-blue-800">Step 4 of 5: Property Documents</p>
+            <p className="text-sm text-gray-500">80% Complete</p>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
-            <div className="bg-primary-600 h-2 rounded-full transition-all duration-300" style={{ width: '80%' }}></div>
+          <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: '80%' }}></div>
           </div>
         </div>
 
-        <Card className="p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">
-              Property Documentation
-            </h1>
-            <p className="text-gray-600">
-              Upload the required documents to verify your property listing
-            </p>
-          </div>
+        <Card className="p-8 mb-6">
+          <h1 className="text-3xl font-bold mb-2">Upload Property Documents</h1>
+          <p className="text-gray-600 mb-2">
+            Upload essential documents to verify your property and increase trust
+          </p>
+          <p className="text-sm text-gray-500">
+            <span className="text-red-500">*</span> indicates required documents
+          </p>
+        </Card>
 
-          {/* Document Upload List */}
-          <div className="space-y-4 mb-8">
-            {documents.map((doc) => (
-              <div key={doc.id} className="border border-gray-200 rounded-xl p-6 hover:border-primary-300 transition-colors">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center space-x-3">
-                    {getStatusIcon(doc.status)}
-                    <div>
-                      <h3 className="font-semibold text-gray-900">{doc.type}</h3>
-                      <p className="text-sm text-gray-500">{getStatusText(doc.status)}</p>
-                    </div>
-                  </div>
-                  
-                  {doc.status === 'pending' && (
-                    <label className="cursor-pointer">
-                      <input
-                        type="file"
-                        className="hidden"
-                        accept="image/*,.pdf"
-                        onChange={(e) => {
-                          if (e.target.files[0]) {
-                            handleFileUpload(doc.id, e.target.files[0])
-                          }
-                        }}
-                      />
-                      <div className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
-                        Upload
-                      </div>
-                    </label>
-                  )}
+        {/* Documents List */}
+        <div className="space-y-4 mb-8">
+          {documents.map(doc => (
+            <DocumentUploader
+              key={doc.id}
+              doc={doc}
+              onUpload={(file) => console.log('Upload:', file)}
+              onConfirm={handleDocumentConfirm}
+            />
+          ))}
+        </div>
+
+        {/* AI Info Box */}
+        <Card className="p-6 mb-8 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200">
+          <div className="flex items-start">
+            <span className="text-3xl mr-4">🤖</span>
+            <div>
+              <h3 className="font-bold text-lg text-purple-900 mb-2">
+                AI-Powered Document Verification
+              </h3>
+              <p className="text-purple-800">
+                Our advanced AI automatically classifies and verifies your documents. 
+                It extracts key information and checks for authenticity, saving you time 
+                and ensuring your property listing is complete and trustworthy.
+              </p>
+              <div className="mt-4 grid grid-cols-3 gap-4">
+                <div className="text-center p-3 bg-white rounded-lg">
+                  <div className="text-2xl mb-1">⚡</div>
+                  <p className="text-sm font-semibold text-gray-700">Instant Analysis</p>
                 </div>
-
-                {/* Progress Bar */}
-                {doc.status === 'uploading' && (
-                  <div className="w-full bg-gray-200 rounded-full h-2 mt-3">
-                    <div 
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${doc.progress}%` }}
-                    ></div>
-                  </div>
-                )}
-
-                {/* File Name */}
-                {doc.file && (
-                  <p className="text-sm text-gray-600 mt-2">
-                    📄 {doc.file.name}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Document Requirements Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8">
-            <div className="flex items-start space-x-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Document Requirements</h3>
-                <ul className="text-sm text-gray-700 space-y-1">
-                  <li>• <strong>Property Title Deed:</strong> Legal proof of ownership</li>
-                  <li>• <strong>Property Photos:</strong> High-quality images of all rooms and exterior</li>
-                  <li>• <strong>Floor Plan:</strong> Detailed layout of the property</li>
-                  <li>• <strong>Energy Certificate:</strong> Official energy efficiency rating</li>
-                  <li>• <strong>Property Tax Receipt:</strong> Recent tax payment proof</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Photo Upload Section */}
-          <div className="mb-8">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Property Photos</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((photo) => (
-                <div key={photo} className="aspect-square bg-gray-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center cursor-pointer hover:border-primary-400 hover:bg-gray-50 transition-colors">
-                  <div className="text-center">
-                    <svg className="w-8 h-8 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                    <p className="text-xs text-gray-500">Add Photo</p>
-                  </div>
+                <div className="text-center p-3 bg-white rounded-lg">
+                  <div className="text-2xl mb-1">🔒</div>
+                  <p className="text-sm font-semibold text-gray-700">Secure Storage</p>
                 </div>
-              ))}
-            </div>
-            <p className="text-sm text-gray-600 mt-2">Upload at least 8 high-quality photos of your property</p>
-          </div>
-
-          {/* Security Notice */}
-          <div className="bg-green-50 border border-green-200 rounded-xl p-6 mb-8">
-            <div className="flex items-start space-x-4">
-              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Secure Document Processing</h3>
-                <p className="text-sm text-gray-700">
-                  All documents are encrypted and processed securely. Your personal information is protected 
-                  and documents are only used for verification purposes.
-                </p>
+                <div className="text-center p-3 bg-white rounded-lg">
+                  <div className="text-2xl mb-1">✓</div>
+                  <p className="text-sm font-semibold text-gray-700">Auto-Verification</p>
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="flex gap-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleBack}
-              className="flex-1"
-            >
-              Back: Features & Amenities
-            </Button>
-            <Button
-              onClick={handleNext}
-              className="flex-1"
-              disabled={!allDocumentsUploaded}
-            >
-              Next: Review & Publish
-            </Button>
           </div>
         </Card>
+
+        {/* Navigation Buttons */}
+        <div className="flex justify-between items-center">
+          <Button
+            onClick={() => navigate('/property/new/features')}
+            className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg"
+          >
+            ← Back
+          </Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={loading || !canProceed}
+            className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg disabled:bg-gray-400"
+          >
+            {loading ? 'Saving...' : 'Next: Review & Publish →'}
+          </Button>
+        </div>
+
+        {!canProceed && (
+          <p className="text-center text-red-500 text-sm mt-4">
+            Please upload all required documents to continue
+          </p>
+        )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default PropertyListingStep4
+export default PropertyListingStep4;
